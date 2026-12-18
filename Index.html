@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RastaBatao - LIVE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f7f8fa;padding:10px}
+header{background:#01411C;color:white;padding:15px;text-align:center;border-radius:12px}
+.card{background:white;padding:18px;border-radius:16px;margin-top:12px;box-shadow:0 4px 15px rgba(0,0,0,0.06)}
+button{width:100%;padding:14px;border:none;border-radius:12px;font-weight:700;font-size:16px;margin-top:8px;color:white}
+.green{background:#01411C}.blue{background:#0b5cff}.red{background:#e11d48}
+input,select{width:100%;padding:13px;border:1.5px solid #ddd;border-radius:12px;margin:6px 0;font-size:15px}
+#liveBox{background:#e0f2fe;padding:14px;border-radius:12px;margin-top:10px;display:none;text-align:center}
+.small{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+
+<header><h2>🇵🇰 RastaBatao - LIVE LOCATION</h2><p style="font-size:13px;opacity:0.9">Ab tumhari location khud aayegi</p></header>
+
+<div class="card">
+<h3>📍 1. Tumhari Live Location</h3>
+<p class="small">Button dabao, tumhara mobile khud batayega tum kahan ho.</p>
+<button class="blue" onclick="meriLocation()">📍 MERI LIVE LOCATION LO</button>
+<div id="liveBox"></div>
+<p id="locationText" style="margin-top:8px;font-weight:700"></p>
+</div>
+
+<div class="card">
+<h3>📍 2. Kahan Jana Hai?</h3>
+<input id="to" placeholder="Jese: Faizabad, Islamabad ya Saddar">
+<select id="city">
+<option value="Lahore">Lahore</option><option value="Karachi">Karachi</option><option value="Islamabad">Islamabad</option><option value="Rawalpindi">Rawalpindi</option><option value="Peshawar">Peshawar</option><option value="Quetta">Quetta</option><option value="Multan">Multan</option>
+</select>
+<button class="green" onclick="rastaDekho()">🗺️ LIVE RASTA GOOGLE MAP ME DEKHO</button>
+<button class="red" onclick="reportKaro()">🚨 ROAD BAND HAI - LIVE REPORT KARO</button>
+</div>
+
+<div class="card">
+<h3>🚨 Live Log Kya Keh Rahe Hain?</h3>
+<p id="liveReports">Loading live reports...</p>
+</div>
+
+<script>
+let meriLat = "";
+let meriLng = "";
+let meraShehar = "Tumhari Location";
+
+function meriLocation(){
+  document.getElementById("locationText").innerText = "Location le rahe hain... thora ruko...";
+  
+  if(!navigator.geolocation){
+    alert("Tumhara mobile location support nahi karta");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(function(pos){
+    meriLat = pos.coords.latitude;
+    meriLng = pos.coords.longitude;
+    let box = document.getElementById("liveBox");
+    box.style.display = "block";
+    box.innerHTML = "<b>✅ Location Mil Gayi!</b><br>Latitude: " + meriLat + "<br>Longitude: " + meriLng + "<br><span class='small'>Yehi tumhari asal live location hai</span>";
+    document.getElementById("locationText").innerText = "📍 Tumhari location mil gayi bhai!";
+  }, function(){
+    alert("Bhai, mobile ki Location ON karo aur Allow dabao. Setting me Location ON kiye baghair nahi chalega.");
+    document.getElementById("locationText").innerText = "Location OFF hai, ON karo.";
+  });
+}
+
+function rastaDekho(){
+  let to = document.getElementById("to").value;
+  if(!to){ alert("Pehle batao kahan jana hai"); return; }
+  if(!meriLat){ alert("Pehle upar se MERI LIVE LOCATION LO dabao"); return; }
+  // Google Maps ko tumhari live location se lekar manzil tak ka rasta khol do
+  let url = "https://www.google.com/maps/dir/" + meriLat + "," + meriLng + "/" + to;
+  window.open(url);
+}
+
+function reportKaro(){
+  if(!meriLat){ alert("Pehle apni live location lo, phir report hogi"); return; }
+  let msg = "Tumhari Live Report: \nLocation: " + meriLat + ", " + meriLng + "\nYe report sab ko dikhegi (Firebase lagne ke baad)";
+  alert(msg);
+  document.getElementById("liveReports").innerHTML = "🔴 <b>Abhi Abhi:</b> Kisi ne is location pe road band report kiya - " + meriLat.toFixed(2) + ", " + meriLng.toFixed(2);
+}
+
+// Nakli live reports dikhane ke liye - jab Firebase lagega to ye asal ho jayengi
+setTimeout(()=>{
+  document.getElementById("liveReports").innerHTML = "🔴 Ferozepur Road - 2 min pehle band report hui<br>🟢 Canal Road - 5 min pehle saaf bataya gaya<br>🟡 Murree Road Rawalpindi - 9 min pehle rush hai";
+}, 1000);
+</script>
+</body>
+</html>
